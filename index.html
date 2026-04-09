@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hindsight-Guided Momentum (HGM) Optimizer: An Approach to Adaptive Learning Rates</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+Pro:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --text-color: #333;
+            --bg-color: #fff;
+            --max-width: 1000px;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            padding: 4rem 2rem 2rem;
+            text-align: center;
+            background: linear-gradient(to bottom, #ebf5fb, #fff);
+        }
+        h1 {
+            font-family: 'Source Serif Pro', serif;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+        .authors {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .affiliation {
+            font-style: italic;
+            color: #666;
+        }
+        .venue {
+            margin-top: 1rem;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+        main {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        section {
+            margin-bottom: 4rem;
+        }
+        h2 {
+            font-family: 'Source Serif Pro', serif;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+            margin-top: 2rem;
+        }
+        .abstract {
+            background: #f4f9fd;
+            padding: 2rem;
+            border-radius: 8px;
+            font-style: italic;
+            margin-bottom: 3rem;
+            border-left: 5px solid var(--accent-color);
+        }
+        .figure {
+            text-align: center;
+            margin: 2.5rem 0;
+        }
+        .figure img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .caption {
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            color: #555;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .links {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .links a {
+            text-decoration: none;
+            color: var(--accent-color);
+            font-weight: 600;
+            border: 1px solid var(--accent-color);
+            padding: 0.6rem 1.2rem;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        .links a:hover {
+            background: var(--accent-color);
+            color: #fff;
+        }
+        .math-block {
+            background: #f9f9f9;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+        }
+        .theory-box {
+            background: #fff;
+            border: 1px solid #eee;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        footer {
+            text-align: center;
+            padding: 3rem;
+            color: #888;
+            font-size: 0.85rem;
+            border-top: 1px solid #eee;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        @media (max-width: 768px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Hindsight-Guided Momentum (HGM) Optimizer: An Approach to Adaptive Learning Rates</h1>
+    <div class="authors"><strong>Krisanu Sarkar</strong></div>
+    <div class="affiliation">Indian Institute of Technology Bombay</div>
+    <div class="venue">ArXiv Preprint 2025</div>
+    <div class="links">
+        <a href="https://arxiv.org/pdf/2506.22479.pdf" target="_blank" style="background-color: var(--accent-color); color: white;">Paper (PDF on ArXiv)</a>
+        <a href="https://github.com/krisanu801/HGM" target="_blank">Code Repository</a>
+        <a href="https://arxiv.org/search/cs?query=Sarkar%2C+Krisanu&searchtype=author&abstracts=show&order=-announced_date_first&size=50" target="_blank">ArXiv Profile</a>
+    </div>
+</header>
+
+<main>
+    <section class="abstract">
+        <h2>Abstract</h2>
+        <p>
+            We introduce <strong>Hindsight-Guided Momentum (HGM)</strong>, a first-order optimization algorithm that adaptively scales learning rates based on the <strong>directional consistency</strong> of recent updates. Traditional adaptive methods, such as Adam or RMSprop, adapt learning dynamics using only the magnitude of gradients, often overlooking important geometric cues. HGM addresses this by incorporating a hindsight mechanism that evaluates the <strong>cosine similarity</strong> between the current gradient and accumulated momentum. This allows it to distinguish between coherent and conflicting gradient directions, increasing the learning rate when updates align and reducing it in regions of oscillation or noise.
+        </p>
+    </section>
+
+    <section>
+        <h2>Methodology: The HGM Algorithm</h2>
+        <p>
+            HGM augments standard momentum-based methods with a hindsight mechanism that measures the directional alignment of updates to modulate the learning rate in a smooth, exponential manner.
+        </p>
+        
+        <div class="theory-box">
+            <h3>1. Momentum and Variance Updates</h3>
+            <p>The first and second moment estimates are updated using exponential moving averages:</p>
+            <div class="math-block">
+                \[ m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t \]
+                \[ v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2 \]
+            </div>
+            <p>These are then bias-corrected to counteract initialization effects:</p>
+            <div class="math-block">
+                \[ \hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \quad \hat{v}_t = \frac{v_t}{1 - \beta_2^t} \]
+            </div>
+        </div>
+
+        <div class="theory-box">
+            <h3>2. Hindsight Similarity Computation</h3>
+            <p>To assess the directional consistency, HGM computes the cosine similarity between the current gradient and the previous momentum:</p>
+            <div class="math-block">
+                \[ c_t = \frac{g_t \cdot m_{t-1}}{\|g_t\| \|m_{t-1}\| + \epsilon} \]
+            </div>
+            <p>This similarity is smoothed over time to produce the hindsight signal \(s_t\):</p>
+            <div class="math-block">
+                \[ s_t = \beta_s s_{t-1} + (1 - \beta_s) c_t \]
+            </div>
+        </div>
+
+        <div class="theory-box">
+            <h3>3. Adaptive Learning Rate Scaling</h3>
+            <p>The effective learning rate is modulated based on the smoothed similarity:</p>
+            <div class="math-block">
+                \[ \eta_t = \alpha \cdot \exp(\gamma s_t) \]
+            </div>
+            <p>where \(\alpha\) is the base learning rate and \(\gamma\) is a tunable sensitivity parameter.</p>
+        </div>
+
+        <div class="theory-box">
+            <h3>4. Final Parameter Update</h3>
+            <div class="math-block">
+                \[ \theta_{t+1} = \theta_t - \frac{\eta_t}{\sqrt{\hat{v}_t} + \epsilon} \cdot \hat{m}_t \]
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Theoretical Advantages</h2>
+        <ul>
+            <li><strong>Acceleration in Aligned Regions:</strong> When gradients maintain a coherent direction (e.g., in wide valleys), HGM detects this alignment and increases the learning rate, accelerating convergence.</li>
+            <li><strong>Damping in Oscillatory Landscapes:</strong> In unstable regions where gradients reverse direction, the cosine similarity drops, triggering an exponential decay in the learning rate to prevent overshooting.</li>
+            <li><strong>Balanced Adaptivity:</strong> HGM complements magnitude-based adaptivity (Adam) with directional awareness, enabling more nuanced behavior in non-convex settings.</li>
+        </ul>
+        <div class="figure">
+            <img src="sensitivity.png" alt="Sensitivity Analysis">
+            <div class="caption"><strong>Figure 1: Sensitivity Analysis.</strong> Impact of the \(\gamma\) parameter on the learning rate modulation across different optimization phases.</div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Experimental Results</h2>
+        <p>
+            We evaluated HGM across a variety of tasks, including synthetic functions, logistic regression, and deep neural networks.
+        </p>
+
+        <h3>1. Synthetic Benchmarks</h3>
+        <div class="grid-container">
+            <div class="figure">
+                <img src="rastrigin.png" alt="Rastrigin Function">
+                <div class="caption"><strong>Rastrigin Function:</strong> HGM navigates the highly non-convex landscape with many local minima more effectively than Adam.</div>
+            </div>
+            <div class="figure">
+                <img src="rosenbrock.png" alt="Rosenbrock Function">
+                <div class="caption"><strong>Rosenbrock Function:</strong> HGM accelerates through the narrow, curved valley by detecting directional consistency.</div>
+            </div>
+        </div>
+
+        <h3>2. Neural Network Training</h3>
+        <div class="figure">
+            <img src="mlp1.png" alt="MLP Training Loss">
+            <div class="caption"><strong>Figure 2: MLP Training on Non-Convex Landscape.</strong> HGM achieves faster convergence and lower final loss compared to Adam, RMSprop, and SGD+Momentum.</div>
+        </div>
+        <div class="figure">
+            <img src="mlp2.png" alt="MLP Training Accuracy">
+            <div class="caption"><strong>Figure 3: MLP Training Accuracy.</strong> HGM reaches higher validation accuracy in fewer epochs, demonstrating superior efficiency.</div>
+        </div>
+
+        <h3>3. Image Classification (CNN)</h3>
+        <div class="figure">
+            <img src="cnn.png" alt="CNN Training Results">
+            <div class="caption"><strong>Figure 4: CNN Training on CIFAR-10.</strong> HGM shows robust performance on deep architectures, maintaining stability while accelerating through smooth regions of the loss surface.</div>
+        </div>
+
+        <h3>4. Logistic Regression</h3>
+        <div class="figure">
+            <img src="lg1.png" alt="Logistic Regression Results">
+            <div class="caption"><strong>Figure 5: Logistic Regression Convergence.</strong> Even in convex settings, HGM provides a significant speedup over traditional adaptive methods.</div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Convergence Analysis</h2>
+        <p>
+            We prove that HGM achieves a regret bound of \(O(\sqrt{T})\), similar to Adam, but with a tighter constant factor in regions where gradients are directionally consistent. This confirms that HGM inherits the adaptive benefits of Adam while offering an additional layer of flexibility through the hindsight modulation.
+        </p>
+        <div class="theory-box">
+            <strong>Theorem: HGM Regret Bound</strong>
+            <p>Under standard assumptions of gradient boundedness and parameter diameter, the regret of HGM is bounded by:</p>
+            <div class="math-block">
+                \[ R(T) \leq M \sum_{i=1}^d \left[ \frac{D^2 \sqrt{T}}{2\alpha(1-\beta_1)} \sqrt{\hat{v}_{T,i}} + \frac{(1+\beta_1)G_\infty}{2\alpha(1-\beta_1)\sqrt{1-\beta_2}(1-\gamma)} \|g_{1:T,i}\|_2 + \frac{D_\infty^2 G_\infty}{2\alpha(1-\beta_1)(1-\lambda)^2 \sqrt{1-\beta_2}} \right] \]
+            </div>
+            <p>where \(M = \exp(|\lambda|)\) captures the modulation of the learning rate by the hindsight signal.</p>
+        </div>
+    </section>
+
+    <section>
+        <h2>Conclusion</h2>
+        <p>
+            Hindsight-Guided Momentum (HGM) represents a simple yet effective extension to the adaptive optimization framework. By leveraging directional signals that are already present in first-order updates, HGM provides a more responsive and geometry-aware optimization path. Our results across synthetic and real-world benchmarks demonstrate that HGM can significantly accelerate training and improve final model performance with minimal computational overhead.
+        </p>
+    </section>
+</main>
+
+<footer>
+    &copy; 2026 Krisanu Sarkar. Hindsight-Guided Momentum (HGM) Optimizer.
+</footer>
+
+</body>
+</html>
